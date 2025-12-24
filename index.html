@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>buat cilii</title>
+
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      min-height:100vh;
+      background: radial-gradient(1200px 600px at 50% -10%, #2a2a35 0%, #0b0b10 45%, #050508 100%);
+      color:#ececf4;
+      overflow-x:hidden;
+    }
+    .grain{
+      pointer-events:none; position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+      mix-blend-mode:overlay; opacity:.35;
+    }
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{
+      width:min(860px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:22px;
+      box-shadow:0 20px 60px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .topbar{
+      padding:14px 16px;
+      text-align:center;
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:lowercase;
+      opacity:.85;
+      border-bottom:1px solid rgba(255,255,255,0.1);
+    }
+    .stage{padding:22px}
+
+    .screen{display:none;animation:fade .35s ease both}
+    .screen.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+
+    h1{font-size:26px;font-weight:700;margin-bottom:12px;text-transform:lowercase}
+    p{font-size:14px;line-height:1.7;opacity:.9}
+
+    .btnRow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+    button{
+      appearance:none;border:none;cursor:pointer;
+      padding:12px 16px;border-radius:14px;
+      font-weight:600;text-transform:lowercase;
+      background:rgba(255,255,255,0.12);
+      color:#fff;border:1px solid rgba(255,255,255,0.18);
+      transition:.15s;
+    }
+    button:hover{background:rgba(255,255,255,0.18)}
+    .primary{
+      background:linear-gradient(135deg, rgba(255,215,120,.25), rgba(255,255,255,.12));
+      border-color:rgba(255,215,120,.35);
+    }
+
+    .box{
+      margin-top:20px;
+      background:rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;
+      padding:18px;
+    }
+
+    .typeText{font-size:15px;line-height:1.9;white-space:pre-wrap}
+    .caret{
+      display:inline-block;width:8px;height:18px;background:#fff;margin-left:3px;
+      animation:blink 1s infinite; vertical-align:-3px;
+    }
+    @keyframes blink{50%{opacity:0}}
+
+    .controls{
+      margin-top:14px;
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+
+    .videoWrap{margin-top:10px}
+    video{
+      width:100%; max-height:70vh;
+      object-fit:contain;
+      background:#000;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    .footer{margin-top:14px;font-size:12px;opacity:.75;text-transform:lowercase}
+
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:rgba(0,0,0,.65);
+      border:1px solid rgba(255,255,255,.14);
+      padding:10px 12px;border-radius:14px;
+      font-size:12px;opacity:0;pointer-events:none;
+      transition:opacity .2s ease, transform .2s ease;
+      backdrop-filter: blur(8px);
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(-2px)}
+  </style>
+</head>
+
+<body>
+  <div class="grain"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">buat cilii — cinema mode</div>
+
+      <div class="stage">
+
+        <!-- WELCOME -->
+        <section id="welcome" class="screen active">
+          <h1>haiii cilii</h1>
+          <p>
+            ini cuma hal kecil yaa. ga harus dibales kokk.  
+            aku bikin ini cuma biar cilii tauu aku ada di sinii,  
+            pelann pelannn, tanpa maksa apa apaa.
+          </p>
+
+          <div class="btnRow">
+            <button id="btnStart" class="primary" type="button">mulaii</button>
+            <button id="btnAudio" type="button">nyalainn backsound</button>
+          </div>
+
+          <div class="box">
+            <p>
+              bacaa pelann pelann yaa cilii.  
+              kalo capee, boleh berhentii.  
+              aku ga nuntutt apa apaa kokk.
+            </p>
+          </div>
+        </section>
+
+        <!-- MESSAGE -->
+        <section id="message" class="screen">
+          <div class="box">
+            <span id="text" class="typeText"></span><span id="caret" class="caret"></span>
+          </div>
+
+          <div class="controls">
+            <button id="btnSkip" type="button">skipk</button>
+            <button id="btnToVideo" class="primary" type="button">lanjutt</button>
+          </div>
+
+          <div class="footer">aku ada di sinii, ga kemana manaa.</div>
+        </section>
+
+        <!-- VIDEO -->
+        <section id="videoScreen" class="screen">
+          <div class="videoWrap">
+            <video id="vid" controls playsinline preload="metadata">
+              <source src="assets/video.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div class="controls">
+            <button id="btnBack" type="button">balikk</button>
+            <button id="btnEnd" class="primary" type="button">selesaii</button>
+          </div>
+
+          <div class="footer">makasii yaa cilii udah nontonn.</div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgm" src="assets/backsound.mp3" loop preload="auto"></audio>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ========= toast helper =========
+    const toast = document.getElementById("toast");
+    function showToast(t){
+      toast.textContent = t;
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 1600);
+    }
+
+    // ========= safe show screen =========
+    function show(id){
+      document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+      const el = document.getElementById(id);
+      if(!el){ showToast("screen ga ketemuu"); return; }
+      el.classList.add("active");
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    // ========= message =========
+    const msg = `
+ciliii...
+
+aku ngerti kokk kalo sekarang
+kamu lagi pengenn pelan pelann
+dan milih temenan duluu.
+
+aku nerimaa ituu.
+benerann.
+
+aku ga mauu maksa,
+ga mauu nanya lebii,
+dan ga mauu bikin kamu ngerasa diawasii.
+
+aku cuma mauu jujurr,
+aku masih pedulii,
+tapi aku juga hormatt ruang yang kamu butuhin.
+
+kalo suatu harii
+kamu pengenn cerita,
+aku ada.
+
+kalo enggaa,
+gapapaa.
+
+jaga diri yaa cilii.
+makasii udah bacaa.
+`.toLowerCase();
+
+    // ========= typing =========
+    const textEl = document.getElementById("text");
+    const caretEl = document.getElementById("caret");
+    let i = 0;
+    let typingTimer = null;
+
+    function type(){
+      if(i < msg.length){
+        textEl.textContent += msg[i];
+        i++;
+        typingTimer = setTimeout(type, 40);
+      } else {
+        caretEl.style.display = "none";
+      }
+    }
+
+    function resetTyping(){
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      i = 0;
+      textEl.textContent = "";
+      caretEl.style.display = "inline-block";
+    }
+
+    function skip(){
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      textEl.textContent = msg;
+      caretEl.style.display = "none";
+    }
+
+    // ========= audio =========
+    const bgm = document.getElementById("bgm");
+
+    async function playBgm(){
+      bgm.volume = 0.25;
+      try{
+        await bgm.play();
+        showToast("backsound nyalaa");
+      }catch(e){
+        showToast("audio ke blok browser, pencett lagi yaa");
+      }
+    }
+
+    function fadeOutBgm(duration = 2200){
+      const step = 50;
+      const steps = Math.max(1, Math.floor(duration / step));
+      const startVol = bgm.volume || 0.25;
+      let n = 0;
+
+      const fade = setInterval(()=>{
+        n++;
+        const t = n / steps;
+        bgm.volume = Math.max(0, startVol * (1 - t));
+        if(n >= steps){
+          bgm.volume = 0;
+          bgm.pause();
+          clearInterval(fade);
+        }
+      }, step);
+    }
+
+    // ========= video =========
+    const vid = document.getElementById("vid");
+    vid.addEventListener("error", ()=> showToast("video belum ada yaa (assets/video.mp4)"));
+
+    bgm.addEventListener("error", ()=> showToast("backsound belum ada yaa (assets/backsound.mp3)"));
+
+    // ========= buttons =========
+    document.getElementById("btnAudio").addEventListener("click", playBgm);
+
+    document.getElementById("btnStart").addEventListener("click", ()=>{
+      playBgm();
+      show("message");
+      resetTyping();
+      type();
+    });
+
+    document.getElementById("btnSkip").addEventListener("click", skip);
+
+    document.getElementById("btnToVideo").addEventListener("click", ()=>{
+      fadeOutBgm(2200);   // backsound pelan pelan mengecil pas masuk video
+      show("videoScreen");
+      try{
+        vid.currentTime = 0;
+        const p = vid.play();
+        if(p && p.catch) p.catch(()=>{});
+      }catch(_){}
+    });
+
+    document.getElementById("btnBack").addEventListener("click", ()=>{
+      show("message");
+    });
+
+    document.getElementById("btnEnd").addEventListener("click", ()=>{
+      try{ vid.pause(); }catch(_){}
+      try{ bgm.pause(); }catch(_){}
+      bgm.volume = 0.25;
+      show("welcome");
+      resetTyping();
+      showToast("selesaii yaa");
+    });
+
+    // ========= global error guard (biar ga blank) =========
+    window.addEventListener("error", (e)=>{
+      console.error(e);
+      showToast("ada error script. coba refresh yaa");
+    });
+  </script>
+</body>
+</html>
